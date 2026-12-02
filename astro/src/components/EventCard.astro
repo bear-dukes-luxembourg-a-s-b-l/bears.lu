@@ -1,14 +1,19 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
 
 interface Props {
   event: CollectionEntry<'generalEvents'>['data'];
   /** Alternates the day badge between the rust and dark style; community
    * events always get the dark one regardless of this. */
   index: number;
+  /** Set on the homepage for our own next event, which is lifted to the
+   * top of the list ahead of earlier community events — the label tells
+   * visitors why that card breaks the date order. */
+  pinned?: boolean;
 }
 
-const { event, index } = Astro.props;
+const { event, index, pinned = false } = Astro.props;
 
 const monthShort = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString('en', { month: 'short' });
@@ -32,7 +37,10 @@ const when =
 const dark = event.community || index % 2 === 1;
 ---
 <div
-  class="flex items-center gap-4 rounded-2xl border border-border bg-surface p-4"
+  class:list={[
+    'flex items-center gap-4 rounded-2xl bg-surface p-4',
+    pinned ? 'border-2 border-gold' : 'border border-border',
+  ]}
   data-lat={event.coordinates?.lat}
   data-lon={event.coordinates?.lon}
 >
@@ -48,6 +56,12 @@ const dark = event.community || index % 2 === 1;
     </span>
   </div>
   <div class="min-w-0 flex-1">
+    {pinned && (
+      <div class="mb-0.5 flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wide text-gold">
+        <Icon name="pin" />
+        Pinned · Our next event
+      </div>
+    )}
     <div class="truncate text-base font-bold">{event.title}</div>
     <div class="text-sm text-tan">
       {when && <>{when} · </>}{event.place}
