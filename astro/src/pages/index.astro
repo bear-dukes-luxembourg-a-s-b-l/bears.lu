@@ -16,11 +16,19 @@ const bearPride = (await getEntry('bearPrideConfig', 'bearpride'))!.data;
 // General community events (not the Bear Pride week's own programme, which
 // lives on /bear-pride and comes from the `events` collection).
 const today = todayIso();
-const upcoming = (await getCollection('generalEvents'))
+const HOMEPAGE_EVENT_COUNT = 4;
+const allUpcoming = (await getCollection('generalEvents'))
   .map((entry) => entry.data)
   .filter((event) => isUpcoming(event, today))
-  .sort((a, b) => a.date.localeCompare(b.date))
-  .slice(0, 3);
+  .sort((a, b) => a.date.localeCompare(b.date));
+// Our own next event (anything not flagged `community`) is pinned to the
+// top so it isn't pushed off the homepage by a busy month of relayed
+// community events; the rest follow in date order. Without one, the list
+// is plain chronological.
+const pinnedEvent = allUpcoming.find((event) => !event.community);
+const upcoming = pinnedEvent
+  ? [pinnedEvent, ...allUpcoming.filter((event) => event !== pinnedEvent).slice(0, HOMEPAGE_EVENT_COUNT - 1)]
+  : allUpcoming.slice(0, HOMEPAGE_EVENT_COUNT);
 
 const yearNumber = (year: number | string) => parseInt(String(year), 10) || 0;
 const mrbears = (await getCollection('mrbears')).sort(
@@ -144,7 +152,7 @@ const formatPostDate = (d: Date) => d.toLocaleDateString('en', { day: 'numeric',
       </div>
       <div class="flex flex-col gap-3.5">
         {upcoming.length > 0 ? (
-          upcoming.map((event, i) => <EventCard event={event} index={i} />)
+          upcoming.map((event, i) => <EventCard event={event} index={i} pinned={event === pinnedEvent} />)
         ) : (
           <div class="rounded-2xl border border-dashed border-border p-5 text-sm text-tan">
             No events scheduled right now — follow our{' '}
