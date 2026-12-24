@@ -1,0 +1,28 @@
+# robots.txt — bears.lu
+#
+# Search engines and AI assistants are welcome: we want people to find
+# the community, its events and Bear Pride.
+# One limit: photos of our members and Mr. Bear titleholders stay out
+# of AI training datasets. Text content remains open to everyone.
+#
+# Note: a crawler that matches a named group below ignores the "*"
+# group, so each group repeats the rules it needs.
+
+# --- Everyone (search engines, AI search & answer bots) ---------------
+User-agent: *
+Disallow: /admin/
+Allow: /
+
+# --- AI training crawlers: text yes, member photos no -----------------
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+Disallow: /admin/
+Disallow: /uploads/
+Disallow: /assets/img/uploads/
+Allow: /
+
+Sitemap: https://bears.lu/sitemap-index.xml
